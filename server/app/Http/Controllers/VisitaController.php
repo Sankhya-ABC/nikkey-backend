@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
+use App\Support\EscopoCliente;
 
 class VisitaController extends Controller
 {
@@ -65,6 +66,12 @@ class VisitaController extends Controller
 
         $params = [];
         $where  = "WHERE DATE(os.dhprevista) >= CURDATE()";
+
+        $idCliente = EscopoCliente::clienteId($request);
+        if ($idCliente) {
+            $where   .= " AND os.cliente_id = ?";
+            $params[] = $idCliente;
+        }
 
         if (!empty($nomeTecnico)) {
             $where   .= " AND UPPER(t.nome) LIKE UPPER(?)";

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Carbon\Carbon;
+use App\Support\EscopoCliente;
 use App\Repositories\Contracts\DashboardClienteRepositoryInterface;
 
 class DashboardClienteController extends Controller
@@ -14,7 +15,7 @@ class DashboardClienteController extends Controller
     {
         $dataInicio = Carbon::parse($request->query('dataInicio'))->toDateString();
         $dataFim    = Carbon::parse($request->query('dataFim'))->toDateString();
-        $idCliente  = (int) $request->query('idCliente');
+        $idCliente  = EscopoCliente::codparc($request);
         $rangeType  = $request->query('rangeType', 'day');
 
         return response()->json(

@@ -56,6 +56,12 @@ return [
 
     'url' => env('APP_URL', 'http://localhost'),
 
+    // Endereço do frontend do portal (links de convite e de redefinição de senha nos e-mails)
+    'frontend_url' => env('FRONTEND_URL', 'http://localhost:5173'),
+
+    // Cliente (perfil COMMON) só acessa com contrato vigente no Sankhya (sankhya:sync-contratos)
+    'exigir_contrato_vigente' => (bool) env('PORTAL_EXIGIR_CONTRATO', true),
+
     'asset_url' => env('ASSET_URL'),
 
     /*

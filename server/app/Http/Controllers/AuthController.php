@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use App\Models\User;
 use App\Helpers\UserMapper;
+use App\Support\AcessoCliente;
 
 class AuthController extends Controller
 {
@@ -24,6 +25,10 @@ class AuthController extends Controller
         }
 
         $user = Auth::user();
+
+        if ($motivo = AcessoCliente::motivoBloqueio($user)) {
+            return response()->json(['message' => $motivo], 403);
+        }
 
         // Remove tokens antigos
         $user->tokens()->delete();

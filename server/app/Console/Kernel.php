@@ -57,6 +57,13 @@ class Kernel extends ConsoleKernel
             ->onOneServer()
             ->runInBackground();
 
+        // Contratos vigentes liberam/bloqueiam o acesso do cliente ao portal (depois dos clientes)
+        $schedule->command('sankhya:sync-contratos')
+            ->hourlyAt(10)
+            ->withoutOverlapping(20)
+            ->onOneServer()
+            ->runInBackground();
+
         $schedule->command('sankhya:sync-evidencias-pragas')
             ->hourly()
             ->withoutOverlapping(20)

@@ -93,6 +93,14 @@ return [
             'expire' => 60,
             'throttle' => 60,
         ],
+
+        // Convite de acesso ao portal: link para o cliente criar a própria senha (72 h)
+        'convites' => [
+            'provider' => 'users',
+            'table' => 'password_resets',
+            'expire' => (int) env('CONVITE_EXPIRA_MINUTOS', 4320),
+            'throttle' => 0,
+        ],
     ],
 
     /*

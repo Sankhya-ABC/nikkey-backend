@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Carbon\Carbon;
+use App\Support\EscopoCliente;
 use App\Repositories\Contracts\RelatorioClienteRepositoryInterface;
 
 class RelatorioClienteController extends Controller
@@ -117,7 +118,7 @@ class RelatorioClienteController extends Controller
         return [
             Carbon::parse($request->query('dataInicio'))->toDateString(),
             Carbon::parse($request->query('dataFim'))->toDateString(),
-            (int) $request->query('idCliente'),
+            EscopoCliente::codparc($request),
         ];
     }
 }

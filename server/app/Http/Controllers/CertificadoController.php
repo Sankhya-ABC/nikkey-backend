@@ -6,12 +6,13 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Models\Certificado;
 use App\Models\OrdemServico;
+use App\Support\EscopoCliente;
 
 class CertificadoController extends Controller
 {
     public function getCertificados(Request $request)
     {
-        $idCliente = (int) $request->query('idCliente');
+        $idCliente = EscopoCliente::codparc($request);
         $idOS      = $request->query('idOS');
 
         if ($idCliente <= 0) {
@@ -33,7 +34,7 @@ class CertificadoController extends Controller
 
     public function getCertificadoByIdOS(Request $request)
     {
-        $idCliente = (int) $request->query('idCliente');
+        $idCliente = EscopoCliente::codparc($request);
         $idOS      = $request->query('idOS');
 
         if (empty($idOS)) {
@@ -57,7 +58,7 @@ class CertificadoController extends Controller
             'cliente.cidade.uf',
         ])->where('numos', $idOS)->first();
 
-        if (!$os || $os->cliente?->codparc_snk !== $idCliente) {
+        if (!$os || (int) $os->cliente?->codparc_snk !== $idCliente) {
             return response()->json(['error' => 'Certificado nao encontrado para este cliente'], 404);
         }
 

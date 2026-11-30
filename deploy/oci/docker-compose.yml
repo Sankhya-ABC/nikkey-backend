@@ -1,0 +1,74 @@
+# Portal do Cliente Nikkey — pilha completa para a máquina da OCI (homologação).
+# Estrutura esperada no servidor (~/nikkey-portal):
+#   nikkey-backend/   (este repositório)
+#   nikkey-frontend/  (repositório do frontend)
+#   backend.env       (variáveis do Laravel, fora do git)
+# Subir: cd ~/nikkey-portal/nikkey-backend/deploy/oci && docker compose -p nikkey-portal up -d --build
+name: nikkey-portal
+
+x-logging: &logging
+  logging:
+    driver: json-file
+    options:
+      max-size: "50m"
+      max-file: "3"
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: nikkey-portal-mysql
+    restart: unless-stopped
+    env_file: ../../../mysql.env
+    volumes:
+      - nikkey-portal-mysql:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+    <<: *logging
+
+  app:
+    build:
+      context: ../../server
+      dockerfile: ../deploy/oci/Dockerfile.app
+    image: nikkey-portal-app
+    container_name: nikkey-portal-app
+    restart: unless-stopped
+    env_file: ../../../backend.env
+    volumes:
+      - nikkey-portal-storage:/var/www/storage
+    depends_on:
+      mysql:
+        condition: service_healthy
+    <<: *logging
+
+  # Agendador do Laravel: roda as sincronizações com o Sankhya (app/Console/Kernel.php)
+  scheduler:
+    image: nikkey-portal-app
+    container_name: nikkey-portal-scheduler
+    restart: unless-stopped
+    env_file: ../../../backend.env
+    command: ["php", "artisan", "schedule:work"]
+    volumes:
+      - nikkey-portal-storage:/var/www/storage
+    depends_on:
+      - app
+    <<: *logging
+
+  # Frontend (build estático) + /api repassado para o PHP-FPM na mesma porta
+  web:
+    build:
+      context: ../../..
+      dockerfile: nikkey-backend/deploy/oci/Dockerfile.web
+    container_name: nikkey-portal-web
+    restart: unless-stopped
+    ports:
+      - "${NIKKEY_PORTA:-8090}:80"
+    depends_on:
+      - app
+    <<: *logging
+
+volumes:
+  nikkey-portal-mysql:
+  nikkey-portal-storage:

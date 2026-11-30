@@ -1,0 +1,7 @@
+# Contexto = pasta com os dois repositórios: só o frontend e o nginx.conf interessam
+**/node_modules
+**/.git
+nikkey-frontend/build
+nikkey-frontend/.env
+nikkey-backend/server
+*.env

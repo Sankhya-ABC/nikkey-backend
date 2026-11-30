@@ -23,6 +23,11 @@ class OrdemServicoController extends Controller
             'cliente.cidade.uf',
         ])->where('numos', $id)->firstOrFail();
 
+        $user = $request->user();
+        if ($user->isCommon() && (int) $os->cliente_id !== (int) $user->cliente_id) {
+            abort(404);
+        }
+
         $cert    = Certificado::where('numos', $id)->first();
         $empresa = $cert
             ? Empresa::where('codemp_snk', $cert->codemp_snk)->first()

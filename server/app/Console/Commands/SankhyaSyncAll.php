@@ -18,6 +18,7 @@ class SankhyaSyncAll extends Command
         $this->call('sankhya:sync-pragas');
         $this->call('sankhya:sync-metodologias');
         $this->call('sankhya:sync-clientes');
+        $this->call('sankhya:sync-contratos');
         $this->call('sankhya:sync-tipos-evidencia');
         $this->call('sankhya:sync-ambientes');
 

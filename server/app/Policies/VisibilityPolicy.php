@@ -10,17 +10,23 @@ class VisibilityPolicy
 {
     /**
      * Filtra a query de acordo com o perfil do usuário.
+     * - COMMON: sempre o cliente do próprio usuário (o filtro informado é ignorado).
+     * - ADMIN: filtra pelo cliente informado ($idClienteAdmin = clientes.id), se houver.
      *
-     * @param User $user
      * @param Builder<Model> $query
-     * @param string|null $clienteField Nome do campo de cliente na tabela (ex: cliente_id)
      * @return Builder<Model>
      */
-    
-    public static function apply(User $user, Builder $query, ?string $clienteField = 'cliente_id'): Builder
+    public static function apply(User $user, Builder $query, ?string $clienteField = 'cliente_id', $idClienteAdmin = null): Builder
     {
-        if (strtoupper($user->tipoUsuario->descricao ?? '') === 'COMMON' && $clienteField) {
-            $query->where($clienteField, $user->cliente_id);
+        if (!$clienteField) {
+            return $query;
+        }
+
+        if ($user->isCommon()) {
+            // usuário COMMON sem cliente não vê nada
+            $query->where($clienteField, $user->cliente_id ?? 0);
+        } elseif ((int) $idClienteAdmin > 0) {
+            $query->where($clienteField, (int) $idClienteAdmin);
         }
 
         return $query;

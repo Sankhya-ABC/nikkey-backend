@@ -1,0 +1,14 @@
+# Frontend React (build) servido pelo Nginx, que também repassa /api ao PHP-FPM.
+# Contexto do build: a pasta que contém nikkey-backend/ e nikkey-frontend/
+FROM node:20-alpine AS build
+WORKDIR /front
+COPY nikkey-frontend/package.json nikkey-frontend/package-lock.json ./
+RUN npm ci
+COPY nikkey-frontend/ ./
+# API na mesma origem: o frontend chama /api (sem host)
+ENV VITE_API_BASE_URL=""
+RUN npx vite build --outDir build
+
+FROM nginx:1.27-alpine
+COPY nikkey-backend/deploy/oci/nginx.conf /etc/nginx/conf.d/default.conf
+COPY --from=build /front/build /usr/share/nginx/html
