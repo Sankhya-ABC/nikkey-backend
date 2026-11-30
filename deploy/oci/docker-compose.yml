@@ -3,7 +3,8 @@
 #   nikkey-backend/   (este repositório)
 #   nikkey-frontend/  (repositório do frontend)
 #   backend.env       (variáveis do Laravel, fora do git)
-# Subir: cd ~/nikkey-portal/nikkey-backend/deploy/oci && docker compose -p nikkey-portal up -d --build
+# Subir: cd ~/nikkey-portal/nikkey-backend/deploy/oci && NIKKEY_PORTA=8090 docker compose -p nikkey-portal up -d --build
+# Comandos artisan SEMPRE como www-data: docker exec -u www-data nikkey-portal-app php artisan ...
 name: nikkey-portal
 
 x-logging: &logging
@@ -48,6 +49,8 @@ services:
     image: nikkey-portal-app
     container_name: nikkey-portal-scheduler
     restart: unless-stopped
+    # mesmo usuário do PHP-FPM: log e cache criados como root quebram o app (500)
+    user: www-data
     env_file: ../../../backend.env
     command: ["php", "artisan", "schedule:work"]
     volumes:
